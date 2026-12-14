@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusGrid — Academic Timetable &amp; Resource Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 style="margin:0;font-size:1.25rem;">CampusGrid</h2>
+                        <span style="font-size:12px;color:var(--text-muted);">Academic Schedule &amp; Resource Suite</span>
+                    </div>
+                </div>
+                <button type="button" id="btn-login-theme" class="btn btn-sm" onclick="toggleTheme()">Dark Mode</button>
+            </div>
+
+            <form id="form-login">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="e.g. coordinator" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn primary" style="width:100%;">Sign In</button>
+            </form>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Quick Role Sign-In (All Accounts)</div>
+                <div class="demo-role-grid">
+                    <button type="button" class="demo-role-btn" onclick="quickRoleLogin('admin')">
+                        Super Admin <span>College Monitor &amp; Rooms</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" onclick="quickRoleLogin('hod_cse')">
+                        CSE HOD <span>CSE Diff &amp; Approval</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" onclick="quickRoleLogin('hod_ece')">
+                        ECE HOD <span>ECE Diff &amp; Approval</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" onclick="quickRoleLogin('hod_ai')">
+                        AI HOD <span>AI Diff &amp; Approval</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" onclick="quickRoleLogin('coord_cse')">
+                        CSE Coordinator <span>CSE Inputs &amp; Solver</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" onclick="quickRoleLogin('coord_ece')">
+                        ECE Coordinator <span>ECE Inputs &amp; Solver</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" onclick="quickRoleLogin('coord_ai')">
+                        AI Coordinator <span>AI Inputs &amp; Solver</span>
+                    </button>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                    <select id="demo-account-select" style="flex:1;"></select>
+                    <button type="button" class="btn accent btn-sm" onclick="quickLoginSelected()">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-shell">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-icon">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h1>CampusGrid</h1>
+                    <span>Timetable Engine</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" id="main-tabs">
+                <div class="nav-section-label" id="nav-label-workspace">Workspace</div>
+                <button class="tab-btn" data-target="dashboard" data-roles="admin,hod,coordinator">Dashboard &amp; Approval</button>
+                <button class="tab-btn" data-target="users" data-roles="admin">Users &amp; Roles</button>
+                <button class="tab-btn" data-target="departments" data-roles="admin">Departments</button>
+
+                <button class="tab-btn" data-target="config" data-roles="coordinator">Configuration</button>
+                <button class="tab-btn" data-target="rooms" data-roles="admin">Rooms &amp; Dept Mapping</button>
+                <button class="tab-btn" data-target="faculty" data-roles="coordinator">Faculty</button>
+                <button class="tab-btn" data-target="sections" data-roles="coordinator">Sections &amp; Batches</button>
+                <button class="tab-btn" data-target="courses" data-roles="coordinator">Courses</button>
+                <button class="tab-btn" data-target="import" data-roles="coordinator">Import Excel</button>
+                <button class="tab-btn" data-target="constraints" data-roles="coordinator">Constraints</button>
+                <button class="tab-btn" data-target="generate" data-roles="coordinator">Generate Timetable</button>
+
+                <button class="tab-btn" data-target="requests" data-roles="coordinator,faculty">Availability &amp; Requests</button>
+
+                <div class="nav-section-label">Schedules &amp; Labs</div>
+                <button class="tab-btn" data-target="views" data-roles="admin,hod,coordinator,faculty,student">Timetable Views</button>
+                <button class="tab-btn" data-target="freelabs" data-roles="admin,hod,coordinator,faculty,student">Free Lab Finder</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div id="sidebar-user-name" class="user-card-name">Not Signed In</div>
+                    <div id="sidebar-user-role" class="user-card-role">Guest</div>
+                </div>
+                <div class="sidebar-actions">
+                    <button id="btn-theme-toggle" class="btn-sidebar">Dark Mode</button>
+                    <button id="btn-logout" class="btn-sidebar">Switch Role</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-title" id="topbar-title">CampusGrid</div>
+                <div class="topbar-right">
+                    <div id="live-status-pill" class="live-status-pill">
+                        <span class="pulse-dot"></span>
+                        <span id="live-status-text">Ready</span>
+                    </div>
+                    <div style="position:relative;">
+                        <button id="notif-btn" class="btn btn-sm" onclick="toggleNotifPanel()" title="Notifications">
+                            Notifications <span id="notif-badge" class="badge badge-rejected" style="display:none;">0</span>
+                        </button>
+                        <div id="notif-panel" class="notif-panel hidden">
+                            <div class="notif-panel-header">
+                                <strong>Notifications</strong>
+                                <button class="btn btn-sm" onclick="markAllNotifsRead()">Mark all read</button>
+                            </div>
+                            <div id="notif-list"></div>
+                        </div>
+                    </div>
+                    <span id="header-approval-badge" class="approval-pill approval-draft">Draft</span>
+                </div>
+            </header>
+
+            <main id="content">
+                <!-- Admin: Dashboard & Approval -->
+                <section id="dashboard" class="tab-content">
+                    <div class="page-header">
+                        <div>
+                            <h2>Resource Monitoring &amp; Timetable Approval</h2>
+                            <p class="page-desc" id="dash-subtitle">Monitor room utilization, faculty workload, and schedule status.</p>
+                        </div>
+                        <div class="actions">
+                            <span id="admin-demo-controls" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+                                <select id="demo-scenario-select" style="width:auto;">
+                                    <option value="college_big">Large College (AI + CS + EC · Diploma &amp; Electives)</option>
+                                    <option value="standard">Standard Semester (4 Sections)</option>
+                                    <option value="bottleneck">High Utilization (Lab Intensive)</option>
+                                    <option value="infeasible">Infeasible Conflict Demo</option>
+                                    <option value="single_section">Single Section Sample</option>
+                                </select>
+                                <button id="btn-load-demo" class="btn accent">Load Sample Data</button>
+                                <button id="btn-clear-data" class="btn danger">Reset All Data</button>
+                            </span>
+                            <select id="dash-dept-filter" style="display:none;width:auto;" onchange="loadDashboard()">
+                                <option value="">All Departments</option>
+                            </select>
+                            <button id="btn-coord-clear-data" class="btn danger" style="display:none;" onclick="clearDepartmentData()">Reset Dept Data</button>
+                            <button class="btn primary" onclick="loadDashboard()">Refresh Analytics</button>
+                        </div>
+                    </div>
+                    <div class="stat-grid" id="dash-stats"></div>
+                    <div class="card">
+                        <h3 class="form-title">Timetable Approval Status</h3>
+                        <p id="approval-status-desc" style="color:var(--text-secondary);margin-bottom:12px;"></p>
+                        <div id="admin-approval-actions" class="actions" style="display:none;">
+                            <input type="text" id="approval-note-input" placeholder="Approval or rejection note for Coordinator..." style="max-width:360px;">
+                            <button class="btn success" onclick="adminDecideTimetable('approved')">Approve &amp; Publish</button>
+                            <button class="btn danger" onclick="adminDecideTimetable('rejected')">Reject with Note</button>
+                        </div>
+                        <div id="coord-approval-actions" class="actions" style="display:none;">
+                            <button class="btn accent" onclick="coordinatorSubmitApproval()">Submit Timetable for HOD Approval</button>
+                        </div>
+                    </div>
+                    <div class="card" id="admin-diff-card" style="display:none;">
+                        <h3 class="form-title">Changes Since Last Approved Timetable</h3>
+                        <p class="page-desc" style="margin-bottom:10px;">Only slots that were modified, added, or removed compared to the previously published schedule are shown below.</p>
+                        <div class="table-wrap" id="admin-diff-content"></div>
+                    </div>
+                    <div class="card" id="dash-quality-card" style="display:none;">
+                        <h3 class="form-title">Schedule Quality Score &amp; Coverage</h3>
+                        <div id="dash-quality-content"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="card"><h3 class="form-title">Room Utilization</h3><div id="room-util-list"></div></div>
+                        <div class="card"><h3 class="form-title">Faculty Weekly Workload</h3><div id="faculty-util-list"></div></div>
+                    </div>
+                </section>
+
+                <!-- Admin: Users & Roles -->
+                <section id="users" class="tab-content">
+                    <div class="page-header">
+                        <div><h2>User &amp; Role Management</h2><p class="page-desc">Control Admin, Coordinator, Faculty, and Student accounts.</p></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="form-title">Create New User</h3>
+                        <form id="form-user" class="add-form">
+                            <input type="text" id="user_username" placeholder="Username" required>
+                            <input type="text" id="user_fullname" placeholder="Full Name" required>
+                            <input type="password" id="user_password" placeholder="Password" required>
+                            <select id="user_role" required>
+                                <option value="student">Student</option>
+                                <option value="faculty">Faculty</option>
+                                <option value="coordinator">Coordinator</option>
+                                <option value="hod">HOD</option>
+                                <option value="admin">Super Admin</option>
+                            </select>
+                            <input type="text" id="user_dept" placeholder="Dept ID (e.g. CS, EC)">
+                            <input type="text" id="user_linked" placeholder="Linked ID (e.g. F1 or CS3A)">
+                            <button type="submit" class="btn primary">Create User</button>
+                        </form>
+                    </div>
+                    <div class="card table-wrap">
+                        <table id="table-users">
+                            <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Dept</th><th>Linked Entity</th><th>Actions</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Admin: Departments -->
+                <section id="departments" class="tab-content">
+                    <div class="page-header">
+                        <div><h2>Departments</h2><p class="page-desc">Create and manage college departments.</p></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="form-title">Add Department</h3>
+                        <form id="form-department" class="add-form">
+                            <input type="text" id="dept_id" placeholder="Dept ID (e.g. ME)" required>
+                            <input type="text" id="dept_name" placeholder="Department Name (e.g. Mechanical Engineering)" required>
+                            <input type="text" id="dept_code" placeholder="Short Code (e.g. MECH)" required>
+                            <button type="submit" class="btn primary">Add Department</button>
+                        </form>
+                    </div>
+                    <div class="card table-wrap">
+                        <table id="table-departments"><thead><tr><th>ID</th><th>Code</th><th>Name</th><th>Actions</th></tr></thead><tbody></tbody></table>
+                    </div>
+                </section>
+
+                <!-- Coordinator: Configuration -->
+                <section id="config" class="tab-content">
+                    <div class="page-header">
+                        <div><h2>Working Hours &amp; Configuration</h2><p class="page-desc">Configure working days, slot durations, and breaks for your department.</p></div>
+                    </div>
+                    <div class="card">
+                        <form id="form-config">
+                            <div class="form-group">
+                                <label>Working Days</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-pill"><input type="checkbox" name="working_days" value="Monday"> Monday</label>
+                                    <label class="checkbox-pill"><input type="checkbox" name="working_days" value="Tuesday"> Tuesday</label>
+                                    <label class="checkbox-pill"><input type="checkbox" name="working_days" value="Wednesday"> Wednesday</label>
+                                    <label class="checkbox-pill"><input type="checkbox" name="working_days" value="Thursday"> Thursday</label>
+                                    <label class="checkbox-pill"><input type="checkbox" name="working_days" value="Friday"> Friday</label>
+                                    <label class="checkbox-pill"><input type="checkbox" name="working_days" value="Saturday"> Saturday</label>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Start Time</label><input type="time" id="start_time" value="09:00" required></div>
+                                <div class="form-group"><label>End Time</label><input type="time" id="end_time" value="17:00" required></div>
+                                <div class="form-group"><label>Slot Duration (min)</label><input type="number" id="slot_duration_minutes" value="60" required></div>
+                                <div class="form-group"><label>Lunch Start</label><input type="time" id="lunch_start" value="13:00" required></div>
+                                <div class="form-group"><label>Lunch End</label><input type="time" id="lunch_end" value="14:00" required></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Extra Breaks</label>
+                                <div id="breaks-container"></div>
+                                <button type="button" id="btn-add-break" class="btn btn-sm">+ Add Break</button>
+                            </div>
+                            <button type="submit" class="btn primary">Save Configuration</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3 class="form-title">Generated Time Slots</h3>
+                        <ul id="time-slots-list" class="slot-list"></ul>
+                    </div>
+                </section>
+
+                <!-- Admin: Rooms & Department Mapping -->
+                <section id="rooms" class="tab-content">
+                    <div class="page-header"><div><h2>Rooms &amp; Department Mapping</h2><p class="page-desc">Manage fixed physical classrooms/labs and assign which departments can schedule in them.</p></div></div>
+                    <div class="card">
+                        <h3 class="form-title" id="room-form-title">Add Room</h3>
+                        <form id="form-room" class="add-form">
+                            <div class="form-group" style="margin:0;"><label>Room ID</label><input type="text" id="room_id" placeholder="e.g. R101" required></div>
+                            <div class="form-group" style="margin:0;"><label>Room Name</label><input type="text" id="room_name" placeholder="e.g. Room 101" required></div>
+                            <div class="form-group" style="margin:0;"><label>Type</label><select id="room_type" required><option value="THEORY_ROOM">Theory Room</option><option value="LAB">Lab</option></select></div>
+                            <div class="form-group" style="margin:0;"><label>Capacity</label><input type="number" id="room_capacity" min="1" placeholder="e.g. 70"></div>
+                            <div class="form-group" style="margin:0;"><label>Category</label><input type="text" id="room_category" placeholder="Optional"></div>
+                            <div class="form-group" style="margin:0;"><label>Assigned Depts</label><div id="room-depts-checkboxes" class="checkbox-group" style="margin-top:4px;"></div></div>
+                            <div class="form-group" style="margin:0;display:flex;align-items:center;gap:6px;padding-top:20px;">
+                                <label class="checkbox-pill"><input type="checkbox" id="room_is_shared"> Shared Across Depts</label>
+                            </div>
+                            <div class="actions">
+                                <button type="submit" id="btn-room-submit" class="btn primary">Add Room</button>
+                                <button type="button" id="btn-room-cancel" class="btn" style="display:none;" onclick="cancelRoomEdit()">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <strong>Import Rooms from Excel (.xlsx):</strong>
+                        <input type="file" id="rooms-excel-file" accept=".xlsx" style="width:auto;">
+                        <button type="button" class="btn btn-sm accent" onclick="importRoomsExcel()">Import Rooms Excel</button>
+                    </div>
+                    <div class="card table-wrap">
+                        <table id="table-rooms"><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Capacity</th><th>Assigned Depts</th><th>Actions</th></tr></thead><tbody></tbody></table>
+                    </div>
+                </section>
+
+                <!-- Coordinator: Faculty -->
+                <section id="faculty" class="tab-content">
+                    <div class="page-header"><div><h2>Faculty</h2><p class="page-desc">Manage department faculty members and daily/consecutive teaching limits.</p></div></div>
+                    <div class="card">
+                        <form id="form-faculty" class="add-form">
+                            <div class="form-group" style="margin:0;"><label>Faculty ID</label><input type="text" id="faculty_id" placeholder="e.g. F1" required></div>
+                            <div class="form-group" style="margin:0;"><label>Full Name</label><input type="text" id="faculty_name" placeholder="Full Name" required></div>
+                            <div class="form-group" style="margin:0;"><label>Max Daily Hrs</label><input type="number" id="faculty_max_daily" value="5" min="1" max="10"></div>
+                            <div class="form-group" style="margin:0;"><label>Max Consecutive</label><input type="number" id="faculty_max_cons" value="3" min="1" max="6"></div>
+                            <div class="form-group" style="margin:0;display:flex;align-items:center;padding-top:20px;">
+                                <label class="checkbox-pill"><input type="checkbox" id="faculty_is_shared"> Shared Faculty</label>
+                            </div>
+                            <button type="submit" class="btn primary">Add Faculty</button>
+                        </form>
+                    </div>
+                    <div class="card table-wrap">
+                        <table id="table-faculty"><thead><tr><th>ID</th><th>Name</th><th>Dept / Shared</th><th>Max Daily / Cons</th><th>Blocked Slots</th><th>Preferred Slots</th><th>Actions</th></tr></thead><tbody></tbody></table>
+                    </div>
+                </section>
+
+                <!-- Coordinator: Sections & Batches -->
+                <section id="sections" class="tab-content">
+                    <div class="page-header"><div><h2>Sections &amp; Batches</h2><p class="page-desc">Define sections and their lab batches.</p></div></div>
+                    <div class="card">
+                        <h3 class="form-title">Add Section</h3>
+                        <form id="form-section" class="add-form">
+                            <input type="text" id="section_id" placeholder="Section ID (e.g. 3A)" required>
+                            <input type="text" id="section_name" placeholder="Name" required>
+                            <input type="number" id="section_semester" min="1" placeholder="Semester" required>
+                            <input type="text" id="section_division" placeholder="Division" required>
+                            <input type="number" id="section_strength" min="1" placeholder="Strength">
+                            <select id="section_home_room_id"><option value="">Home Room (Optional)</option></select>
+                            <button type="submit" class="btn primary">Add Section</button>
+                        </form>
+                    </div>
+                    <div class="card table-wrap">
+                        <table id="table-sections"><thead><tr><th>ID</th><th>Name</th><th>Sem</th><th>Div</th><th>Strength</th><th>Home Room</th><th>Batches</th><th>Actions</th></tr></thead><tbody></tbody></table>
+                    </div>
+                    <div class="card">
+                        <h3 class="form-title">Add Lab Batch</h3>
+                        <form id="form-batch" class="add-form">
+                            <input type="text" id="batch_id" placeholder="Batch ID (e.g. A1)" required>
+                            <input type="text" id="batch_name" placeholder="Batch Name" required>
+                            <select id="batch_section" required><option value="">Select Section</option></select>
+                            <input type="number" id="batch_strength" min="1" placeholder="Batch Strength" required>
+                            <button type="submit" class="btn primary">Add Batch</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Coordinator: Courses -->
+                <section id="courses" class="tab-content">
+                    <div class="page-header"><div><h2>Courses</h2><p class="page-desc">Assign L-T-P credits, faculty, rooms, and lab batches.</p></div></div>
+                    <div class="card">
+                        <form id="form-course" class="add-form">
+                            <div class="form-group" style="margin:0;"><label>Course ID</label><input type="text" id="course_id" placeholder="e.g. CS301_3A" required></div>
+                            <div class="form-group" style="margin:0;"><label>Course Name</label><input type="text" id="course_name" placeholder="Course Name" required></div>
+                            <div class="form-group" style="margin:0;"><label>Code</label><input type="text" id="course_code" placeholder="e.g. CS301" required></div>
+                            <div class="form-group" style="margin:0;"><label>Section</label><select id="course_section" required><option value="">Select Section</option></select></div>
+                            <div class="form-group" style="margin:0;"><label>Lectures (L)</label><input type="number" step="0.5" id="course_l" value="3" min="0" required></div>
+                            <div class="form-group" style="margin:0;"><label>Tutorials (T)</label><input type="number" step="0.5" id="course_t" value="0" min="0" required></div>
+                            <div class="form-group" style="margin:0;"><label>Practicals (P)</label><input type="number" step="0.5" id="course_p" value="0" min="0" required></div>
+                            <div class="form-group" style="margin:0;"><label>Contact Hrs</label><input type="number" step="1" id="course_contact_hours" value="1" min="1" max="4" title="Hours per theory session (must divide L+T evenly)" required></div>
+                            <div class="form-group" style="margin:0;"><label>Primary Faculty</label><select id="course_faculty" required><option value="">Primary Faculty</option></select></div>
+                            <div class="form-group" style="margin:0;"><label>Asst Faculty (Opt)</label><select id="course_asst_faculty" multiple style="height:56px;"></select></div>
+                            <div class="form-group" style="margin:0;"><label>Room Type</label><select id="course_room_type" required><option value="THEORY_ROOM">Theory Room</option><option value="LAB">Lab</option></select></div>
+                            <div class="form-group" style="margin:0;"><label>Required Room</label><select id="course_required_room"><option value="">Optional</option></select></div>
+                            <div class="form-group" style="margin:0;"><label>Category</label><select id="course_category"><option value="REGULAR">Regular</option><option value="DIPLOMA_BRIDGE">Diploma Bridge</option><option value="ELECTIVE">Elective (1 of N Parallel)</option></select></div>
+                            <div class="form-group" id="wrap-sync-group" style="margin:0;display:none;"><label>Elective Bucket ID</label><input type="text" id="course_sync_group" placeholder="e.g. SEM5_PE1"></div>
+                            <div class="form-group" id="wrap-student-count" style="margin:0;display:none;"><label>Student Count</label><input type="number" id="course_student_count" min="1" placeholder="e.g. 65"></div>
+                            <div class="form-group" id="wrap-linked-sections" style="margin:0;display:none;"><label>Linked Sections</label><select id="course_linked_sections" multiple style="height:76px;"></select></div>
+                            <select id="course_lab_batches" multiple style="display:none;height:76px;"></select>
+                            <div class="actions">
+                                <button type="submit" id="btn-course-submit" class="btn primary">Add Course</button>
+                                <button type="button" id="btn-course-cancel" class="btn" style="display:none;" onclick="cancelCourseEdit()">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <strong>Clone Courses Across Sections:</strong>
+                        <select id="clone_from_section" style="width:auto;"><option value="">From Section</option></select>
+                        <span>&rarr;</span>
+                        <select id="clone_to_section" style="width:auto;"><option value="">To Section</option></select>
+                        <button type="button" class="btn btn-sm accent" onclick="cloneSectionCourses()">Clone Section Courses</button>
+                    </div>
+                    <div class="card table-wrap">
+                        <table id="table-courses"><thead><tr><th>Code</th><th>Name</th><th>Section</th><th>L-T-P</th><th>Contact</th><th>Batches</th><th>Faculty</th><th>Type</th><th>Actions</th></tr></thead><tbody></tbody></table>
+                    </div>
+                </section>
+
+                <!-- Coordinator: Import Excel -->
+                <section id="import" class="tab-content">
+                    <div class="page-header">
+                        <div><h2>Import Excel Workbook</h2><p class="page-desc">Upload <code>.xlsx</code> with Faculty, Rooms, Sections, Batches, and Courses sheets.</p></div>
+                        <a href="/api/download-template" class="btn">Download Excel Template</a>
+                    </div>
+                    <div class="card">
+                        <input type="file" id="excel-file" accept=".xlsx" style="margin-bottom:12px;">
+                        <div class="actions">
+                            <button id="btn-preview-import" class="btn">Preview &amp; Validate</button>
+                            <button id="btn-import-excel" class="btn primary" style="display:none;">Import to SQLite</button>
+                        </div>
+                        <div id="import-progress" class="progress-log" style="display:none;"></div>
+                        <div id="import-preview" style="display:none;margin-top:14px;">
+                            <div id="preview-counts"></div>
+                            <div id="preview-errors" style="color:var(--danger);margin-top:8px;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Coordinator: Constraints (Hard vs Soft) -->
+                <section id="constraints" class="tab-content">
+                    <div class="page-header">
+                        <div>
+                            <h2>Scheduling Constraints (Hard vs Soft)</h2>
+                            <p class="page-desc">Inspect all active hard and soft constraints used by the CSP solver, and toggle optional strict limits.</p>
+                        </div>
+                        <button class="btn primary" onclick="loadConstraintsTab()">Refresh</button>
+                    </div>
+
+                    <div class="card table-wrap">
+                        <h3 class="form-title">Hard Constraints (Must Never Be Violated)</h3>
+                        <table id="table-hard-constraints">
+                            <thead><tr><th>Constraint</th><th>Mode</th><th>Description</th><th>Strict Toggle</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="card table-wrap">
+                        <h3 class="form-title">Soft Constraints (Optimized for Schedule Quality Score)</h3>
+                        <table id="table-soft-constraints">
+                            <thead><tr><th>Constraint</th><th>Weight</th><th>Description</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Coordinator: Generate Timetable -->
+                <section id="generate" class="tab-content">
+                    <div class="page-header">
+                        <div><h2>Generate Timetable</h2><p class="page-desc">Review resource capacity, run the CSP Solver, and submit to HOD.</p></div>
+                    </div>
+
+                    <div class="card" id="gen-pre-summary">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="form-title" style="margin:0;">Pre-Generate Resource &amp; Capacity Summary</h3>
+                            <button class="btn btn-sm" onclick="loadGenSummary()">Refresh</button>
+                        </div>
+                        <div id="gen-summary-stats" class="stat-grid" style="margin-bottom:10px;"></div>
+                        <div id="gen-summary-warnings"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="actions">
+                            <button id="btn-generate" class="btn-generate" onclick="runGenerate()">Generate Timetable</button>
+                            <button id="btn-validate" class="btn">Validate Schedule</button>
+                            <button id="btn-gen-submit" class="btn accent" onclick="coordinatorSubmitApproval()">Submit to HOD for Approval</button>
+                        </div>
+                        <div id="gen-progress-log" class="progress-log" style="display:none;"></div>
+                    </div>
+
+                    <div id="generate-status" class="card" style="display:none;">
+                        <h3 id="gen-status-text" style="margin-top:0;"></h3>
+                        <div id="gen-score"></div>
+                        <div id="gen-diagnostics" style="margin-top:10px;"></div>
+                    </div>
+
+                    <div id="gen-breakdown-panel" class="form-row" style="display:none;">
+                        <div class="card">
+                            <h3 class="form-title">Quality Score Breakdown (Soft Constraints)</h3>
+                            <div id="gen-soft-bars"></div>
+                        </div>
+                        <div class="card">
+                            <h3 class="form-title">How Scheduling Was Done</h3>
+                            <div id="gen-how-it-worked"></div>
+                        </div>
+                    </div>
+
+                    <div class="card table-wrap">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="form-title" style="margin:0;">Timetable Version History &amp; Rollback</h3>
+                            <button class="btn btn-sm" onclick="loadVersionHistory()">Refresh History</button>
+                        </div>
+                        <table id="table-versions">
+                            <thead><tr><th>Version Label</th><th>Quality Score</th><th>Sessions</th><th>Created At</th><th>Actions</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="validation-report" class="card" style="display:none;">
+                        <h3 class="form-title">Validation Report</h3>
+                        <div id="val-content"></div>
+                    </div>
+                </section>
+
+                <!-- Coordinator & Faculty: Availability & Requests -->
+                <section id="requests" class="tab-content">
+                    <div class="page-header"><div><h2>Faculty Availability &amp; Requests</h2><p class="page-desc" id="requests-subtitle">Click slots to mark Unavailable/Preferred or send requests to the Coordinator.</p></div></div>
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                            <div>
+                                <h3 class="form-title" style="margin:0;">Interactive Availability Matrix</h3>
+                                <span style="font-size:12px;color:var(--text-muted);">Click cells to cycle: Open &rarr; Unavailable &rarr; Preferred</span>
+                            </div>
+                            <div class="actions">
+                                <select id="avail-faculty-select" style="width:220px;"></select>
+                                <button class="btn primary" onclick="saveFacultyAvailability()">Save Availability</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap" id="avail-matrix-wrap"></div>
+                    </div>
+                    <div class="card" id="submit-request-card">
+                        <h3 class="form-title">Submit Request to Coordinator</h3>
+                        <form id="form-teacher-request" class="add-form">
+                            <select id="req_faculty_id" required></select>
+                            <select id="req_type" required>
+                                <option value="unavailability">Mark Unavailable</option>
+                                <option value="preference">Preferred Slot</option>
+                                <option value="leave">Full Day Leave</option>
+                            </select>
+                            <select id="req_day" required>
+                                <option value="Monday">Monday</option><option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option><option value="Saturday">Saturday</option>
+                            </select>
+                            <select id="req_slot"><option value="ALL">All Day</option></select>
+                            <input type="text" id="req_reason" placeholder="Reason" required>
+                            <button type="submit" class="btn primary">Send Request</button>
+                        </form>
+                    </div>
+                    <div class="card table-wrap">
+                        <h3 class="form-title">Requests Inbox</h3>
+                        <table id="table-requests"><thead><tr><th>Faculty</th><th>Type</th><th>Day / Slot</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table>
+                    </div>
+                </section>
+
+                <!-- Free Lab Finder -->
+                <section id="freelabs" class="tab-content">
+                    <div class="page-header">
+                        <div><h2>Free Lab Finder</h2><p class="page-desc">Check which laboratories are free right now or across the week for student project work.</p></div>
+                        <div class="actions">
+                            <select id="lab-filter-day" style="width:auto;" onchange="loadFreeLabs()"></select>
+                            <select id="lab-filter-slot" style="width:auto;" onchange="loadFreeLabs()"></select>
+                        </div>
+                    </div>
+                    <div class="lab-grid" id="free-labs-cards"></div>
+                    <div class="card table-wrap" style="margin-top:1.25rem;">
+                        <h3 class="form-title">Weekly Lab Availability Matrix</h3>
+                        <div id="free-labs-matrix"></div>
+                    </div>
+                </section>
+
+                <!-- Timetable Views -->
+                <section id="views" class="tab-content">
+                    <div class="page-header">
+                        <div><h2>Timetable Views</h2><p class="page-desc" id="views-subtitle">Browse generated schedules.</p></div>
+                        <div class="actions">
+                            <label id="dnd-toggle-wrap" class="checkbox-pill" style="display:none;">
+                                <input type="checkbox" id="toggle-dnd" onchange="renderCurrentView()"> Drag &amp; Drop Edit
+                            </label>
+                            <a id="btn-export-csv" href="/api/timetable/export/csv" class="btn btn-sm">Export CSV</a>
+                            <a id="btn-export-excel" href="/api/timetable/export/excel" class="btn btn-sm">Export Excel</a>
+                            <button class="btn primary btn-sm" onclick="window.print()">Print</button>
+                        </div>
+                    </div>
+                    <div class="view-tabs" id="view-mode-tabs">
+                        <button class="view-btn active" data-view="master">Master View</button>
+                        <button class="view-btn" data-view="section">By Section</button>
+                        <button class="view-btn" data-view="faculty">By Faculty</button>
+                        <button class="view-btn" data-view="room">By Room</button>
+                    </div>
+                    <div id="view-controls" class="actions" style="margin-bottom:12px;">
+                        <select id="views-dept-filter" style="display:none;width:auto;min-width:180px;" onchange="onViewsDeptChange()">
+                            <option value="">All Departments</option>
+                        </select>
+                        <select id="view-selector" style="display:none;width:auto;min-width:220px;"></select>
+                    </div>
+                    <div id="print-banner" class="print-only-banner">
+                        <strong id="print-title">CampusGrid — Academic Timetable</strong>
+                        <span id="print-meta"></span>
+                    </div>
+                    <div id="view-content" class="table-wrap"><div class="empty-state">No timetable generated yet.</div></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="notification" class="notification hidden"></div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

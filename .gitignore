@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Runtime SQLite temporary/journal files
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Scheduler trace output
+scheduler_trace.json
+scheduler_trace.txt
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
